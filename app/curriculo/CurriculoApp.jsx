@@ -19,6 +19,17 @@ async function lerResposta(resposta) {
 
 const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 
+async function lerListaCurriculos() {
+  const dados = await lerResposta(await fetch("/buscar-curriculos", { headers: { Accept: "application/json" } }));
+  const lista = Array.isArray(dados) ? dados : dados.curriculos ?? dados.resultado ?? dados.data;
+
+  if (!Array.isArray(lista)) {
+    throw new Error("A API não retornou uma lista de currículos.");
+  }
+
+  return lista.map(normalizarCurriculo);
+}
+
 function Spinner({ texto }) {
   return (
     <>
@@ -86,23 +97,33 @@ export default function CurriculoApp({ usuario }) {
     setEstadoLista({ carregando: true, erro: "" });
 
     try {
-      const dados = await lerResposta(await fetch("/buscar-curriculos", { headers: { Accept: "application/json" } }));
-      const lista = Array.isArray(dados) ? dados : dados.curriculos ?? dados.resultado ?? dados.data;
-
-      if (!Array.isArray(lista)) {
-        throw new Error("A API não retornou uma lista de currículos.");
-      }
-
-      setCurriculos(lista.map(normalizarCurriculo));
+      setCurriculos(await lerListaCurriculos());
       setEstadoLista({ carregando: false, erro: "" });
     } catch (erro) {
       setEstadoLista({ carregando: false, erro: erro.message });
     }
   }, []);
 
+  // Carga inicial: a lista já começa em "carregando", e o resultado só é
+  // aplicado se a tela ainda estiver montada.
   useEffect(() => {
-    carregarCurriculos();
-  }, [carregarCurriculos]);
+    let ativo = true;
+
+    lerListaCurriculos().then(
+      (lista) => {
+        if (!ativo) return;
+        setCurriculos(lista);
+        setEstadoLista({ carregando: false, erro: "" });
+      },
+      (erro) => {
+        if (ativo) setEstadoLista({ carregando: false, erro: erro.message });
+      },
+    );
+
+    return () => {
+      ativo = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (analiseAberta) secaoAnaliseRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
