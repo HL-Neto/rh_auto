@@ -1,5 +1,35 @@
 {
+  "name": "rh-motomar",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "test": "vitest run"
+  },
+  "engines": {
+    "node": ">=20"
+  },
   "dependencies": {
-    "firebase": "^12.19.0"
+    "@ai-sdk/google": "^4.0.138",
+    "ai": "^7.1.4",
+    "chart.js": "^4.6.3",
+    "firebase-admin": "^14.6.0",
+    "html2pdf.js": "^0.14.0",
+    "iron-session": "^9.1.1",
+    "lucide": "^1.90.0",
+    "next": "^16.5.1",
+    "pdf-lib": "1.17",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "unpdf": "^3.0.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "eslint": "^10.16.0",
+    "eslint-config-next": "^16.5.1",
+    "vitest": "^5.1.2"
   }
 }

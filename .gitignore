@@ -1,26 +1,33 @@
-.env
+# dependências
+/node_modules
+
+# next.js / vercel
+/.next/
+/out/
+/build
+.vercel
+next-env.d.ts
+*.tsbuildinfo
+
+# testes
+/coverage
+
+# segredos e variáveis de ambiente
+.env*
+!.env.example
 credentials.json
+firebase-credentials.json
+token.json
+*.pem
 
-__pycache__/
-*.pyc
-
-.vscode/build/
-dist/
-__pycache__/
-*.py[cod]
-erro_motomar.log
-
-/build/
-/dist/
-/*.spec
-
-/node_modules/
-
+# legado local (Python)
 __pycache__/
 *.py[cod]
 .venv/
 venv/
+erro_motomar.log
+/PDF/
 
-.env
-firebase-credentials.json
-token.json
+# misc
+.DS_Store
+npm-debug.log*
