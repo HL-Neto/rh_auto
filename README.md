@@ -38,11 +38,11 @@ SESSION_SECRET=...            # 32+ caracteres aleatórios (veja abaixo)
 APP_BASE_URL=http://127.0.0.1:2000
 ```
 
-Suba o servidor **em 127.0.0.1, porta 2000**. Esse é o endereço cadastrado no
-Google para o login local:
+Suba o servidor. Ele já abre **em 127.0.0.1, porta 2000**, o endereço
+cadastrado no Google para o login local (o mesmo do `APP_BASE_URL`):
 
 ```bash
-npm run dev -- -H 127.0.0.1 -p 2000
+npm run dev
 ```
 
 Abra <http://127.0.0.1:2000>.
