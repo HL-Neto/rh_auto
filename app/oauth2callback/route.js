@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-import { perfilGoogle, redirectUri, trocarCodigo } from "@/lib/google/oauth";
+import { perfilGoogle, redirectUri, temEscopoGmail, trocarCodigo } from "@/lib/google/oauth";
 import { guardarToken, obterSessao } from "@/lib/google/sessao";
 import { urlInterna } from "@/lib/http";
 
@@ -29,6 +29,14 @@ export async function GET(request) {
       codeVerifier: oauth.verifier,
       redirectUri: redirectUri(),
     });
+
+    // A caixa de leitura do Gmail ficou desmarcada na tela do Google:
+    // sem ela a triagem não funciona, então o login não é aceito.
+    if (!temEscopoGmail(tokens.scope)) {
+      await sessao.save();
+      return paraErro(request, "permissao");
+    }
+
     const perfil = await perfilGoogle(tokens.access_token);
 
     guardarToken(sessao, tokens);

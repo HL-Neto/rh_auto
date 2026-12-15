@@ -6,6 +6,9 @@ export const metadata = { title: "Motomar · Login" };
 
 function mensagem(motivo, de) {
   if (motivo === "cancelado") return "O login com o Google foi cancelado ou negado.";
+  if (motivo === "permissao") {
+    return "O Google não liberou a leitura dos seus e-mails. Ao entrar de novo, marque na tela do Google a caixa que permite ver as mensagens do Gmail.";
+  }
   if (motivo === "endereco") {
     return `O login com o Google não funciona pelo endereço ${de || "atual"}. Acesse o sistema por ${baseUrl()}.`;
   }
