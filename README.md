@@ -102,6 +102,66 @@ Os arquivos `.env*`, `firebase-credentials.json`, `credentials.json` e
 
 ---
 
+## Login e controle de acesso
+
+Todas as páginas e rotas do app exigem o login do **Supabase da Intranet**
+(o mesmo e-mail e senha da Intranet). O controle fica no arquivo `proxy.js`,
+que roda antes de cada requisição, registra quem acessou (pessoa, IP e
+resultado) e decide: deixar passar, mandar para `/login` ou responder 403
+(pessoa ou IP bloqueados, ou sem permissão para o sistema `rh`).
+
+- **Quem libera o acesso** é o painel de administração (`painel-admin`).
+- **Cadastro:** quem ainda não tem conta cria em `/criar-conta` (nome, e-mail,
+  telefone e senha; origem `rh`). A página abre sem login e avisa que o acesso
+  depende de liberação. Conta nova só entra depois que o administrador libera
+  o acesso no painel: toda conta nova começa sem permissão em nenhum sistema e não abre nenhuma página dos sistemas até você liberar no painel. Até lá, a pessoa vê "Acesso ainda não liberado".
+  Antes de usar, cole no SQL Editor do Supabase da Intranet a migração
+  `supabase/migrations/20261217120000_cadastro_com_liberacao.sql`, do repositório da Intranet (passo a passo no README do `painel-admin`). O
+  `/cadastro` do RH é outra coisa (cadastro de vendedores) e continua protegido.
+- **Login no servidor:** o login é feito no servidor (Server Action em
+  `app/login/actions.js`). O cookie de sessão é `HttpOnly`, `SameSite=Lax`,
+  `Secure` em produção e dura 7 dias sem uso (cada acesso renova). As opções
+  vêm de `opcoesDoCookie`, usadas em `lib/supabase/servidor.js` e em `proxy.js`.
+- **Regras de cadastro e mensagens de erro:** `lib/acesso/conta.js` (testes em
+  `lib/acesso/conta.test.js`).
+- **Rate Limits:** como o login do Portal e do RH agora sai do servidor, todos
+  os logins chegam ao Supabase pelo IP da Vercel. Conferir em Authentication →
+  Rate Limits o limite de "sign-ups and sign-ins" e aumentar se muita gente
+  entrar ao mesmo tempo. Os dois lados: todos os logins do Portal e do RH
+  dividem o limite do IP da Vercel, então alguém errando a senha muitas vezes
+  pode travar o login de todos por alguns minutos; e aumentar o limite também
+  dá mais tentativas a quem tenta adivinhar senhas. Manter ligado "Allow new
+  users to sign up" no Supabase.
+- **Sair:** o botão "Sair" do menu envia um `POST` para `/sair`, que encerra
+  só a sessão do Supabase neste sistema. O login do Google (triagem de
+  currículos) é separado e continua saindo por `/logout-google`.
+- **Google continua exigindo o login do Supabase:** `/login-google`,
+  `/login-erro`, `/oauth2callback` e as rotas de API não são livres.
+- **Controle de acesso fora do ar:** se o Supabase não responder em 2 segundos,
+  a página abre sem registrar, mas o login continua exigido (decide-se pelo
+  cookie de sessão). Se faltarem as variáveis `NEXT_PUBLIC_SUPABASE_*`, o
+  porteiro registra um erro no log e deixa passar.
+- **Chave do RH recusada (fecha):** se `CHAVE_CONTROLE_ACESSO` estiver errada
+  ou desatualizada (por exemplo, depois de gerar chave nova no painel e não
+  colar na Vercel), o RH **fica fora do ar**: mostra um aviso com erro 503 em
+  vez de abrir sem controle. Para voltar, cole a chave certa na Vercel e
+  publique o RH de novo. O Portal e a Intranet, nesse caso, continuam abrindo
+  (sem registrar acessos nem aplicar permissões e bloqueios).
+- **As 3 variáveis vão juntas na Vercel:** `NEXT_PUBLIC_SUPABASE_URL`,
+  `NEXT_PUBLIC_SUPABASE_ANON_KEY` e `CHAVE_CONTROLE_ACESSO`. Se colocar só as
+  duas primeiras, o RH fecha, porque ficará sem a chave.
+- **IP só é confiável na Vercel:** no Render, o cabeçalho que informa o IP pode
+  ser forjado por quem faz o pedido, então o IP gravado e o bloqueio por IP
+  não valem lá. Mais um motivo para desligar o Render depois da mudança.
+
+| Variável | Para quê | Onde |
+| --- | --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | Endereço do Supabase da Intranet | local e Vercel |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Chave pública (anon) do Supabase | local e Vercel |
+| `CHAVE_CONTROLE_ACESSO` | Chave do sistema `rh`, gerada no painel de administração | local e Vercel |
+
+---
+
 ## Publicar na Vercel
 
 1. **Envie o código para o GitHub** (este repositório: `HL-Neto/rh_auto`).
@@ -113,7 +173,9 @@ Os arquivos `.env*`, `firebase-credentials.json`, `credentials.json` e
 3. **Cadastre as variáveis** (Settings → Environment Variables, ambiente
    *Production*):
    `GEMINI_API_KEY`, `FIREBASE_SERVICE_ACCOUNT`, `GOOGLE_CLIENT_ID`,
-   `GOOGLE_CLIENT_SECRET`, `SESSION_SECRET` e `APP_BASE_URL`.
+   `GOOGLE_CLIENT_SECRET`, `SESSION_SECRET`, `APP_BASE_URL`,
+   `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` e
+   `CHAVE_CONTROLE_ACESSO` (veja "Login e controle de acesso").
    Ainda não sabe o endereço? Faça o primeiro deploy sem `APP_BASE_URL`: o app
    usa o domínio de produção da Vercel automaticamente. Depois cadastre o valor
    (ex.: `https://rh-motomar.vercel.app`) e faça *Redeploy*.
