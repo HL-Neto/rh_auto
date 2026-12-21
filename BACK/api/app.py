@@ -14,6 +14,7 @@ from BACK.modules.gmail_module import (gmail_inbox,attachment,get_curriculum,fb_
 from BACK.authentication       import google_login
 from BACK.llm.llm              import (bonus_llm_process,command_process,curriculo_llm_process)
 from BACK.modules.desligamento_module import get_desligamentos, get_contratacoes
+from BACK.acesso.porteiro      import instalar_porteiro
 
 BASE_DIR  = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 FRONT_DIR = os.path.join(BASE_DIR, "FRONT")
@@ -61,6 +62,9 @@ app.config.update(
     SESSION_COOKIE_SECURE=APP_BASE_URL.startswith("https://"),
     PERMANENT_SESSION_LIFETIME=timedelta(days=7),
 )
+
+# Todas as rotas passam pela conferência de acesso vinda do Portal.
+instalar_porteiro(app)
 
 logging.basicConfig(
     filename=os.path.join(BASE_DIR, "erro_motomar.log"),
@@ -141,7 +145,7 @@ def _host_atual():
 @app.route("/login-google")
 def login_google():
     destino = request.args.get("next", "/curriculo")
-    destino = destino if destino.startswith("/") else "/curriculo"
+    destino = destino if destino.startswith("/") and not destino.startswith(("//", "/\\")) else "/curriculo"
 
     base_atual = request.host_url.rstrip("/")
 
