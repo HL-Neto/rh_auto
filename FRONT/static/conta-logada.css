@@ -1,0 +1,60 @@
+/* Quem está logado, no topo da barra lateral (bloco FRONT/_conta_logada.html) */
+
+.conta-logada {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: -20px 0 28px;
+    padding: 12px 12px;
+    background: #111116;
+    border: 1px solid #1e1e24;
+    border-radius: 12px;
+}
+
+.conta-logada-inicial {
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #e8102e;
+    color: #fff;
+    font-weight: 800;
+    font-size: 18px;
+    line-height: 1;
+}
+
+.conta-logada-texto {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+/* nome e e-mail quebram linha para aparecer inteiros (a barra tem espaço na altura) */
+.conta-logada-nome,
+.conta-logada-email {
+    overflow-wrap: anywhere;
+}
+
+.conta-logada-nome {
+    color: #f2f2f5;
+    font-size: 16px;
+    font-weight: 800;
+    line-height: 1.25;
+}
+
+.conta-logada-email {
+    color: #9a9aa4;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.35;
+}
+
+/* No celular a barra vira faixa no topo e o logo fica mais perto: o bloco não sobe por cima dele */
+@media (max-width: 900px) {
+    .conta-logada {
+        margin: 0 0 14px;
+    }
+}

@@ -1,0 +1,17 @@
+{#- Quem está logado, no topo da barra lateral: a inicial, o nome em destaque e o e-mail embaixo.
+    Vem da sessão que o porteiro grava na entrada pelo Portal. Estilo em static/conta-logada.css. -#}
+{%- if session.get("acesso_user") -%}
+{%- set email = session.get("acesso_email") or "" -%}
+{%- set nome = session.get("acesso_nome") or email -%}
+{%- if nome %}
+<div class="conta-logada">
+    <span class="conta-logada-inicial" aria-hidden="true">{{ nome[:1] | upper }}</span>
+    <span class="conta-logada-texto">
+        <span class="conta-logada-nome" title="{{ nome }}">{{ nome }}</span>
+        {%- if email and email != nome %}
+        <span class="conta-logada-email" title="{{ email }}">{{ email }}</span>
+        {%- endif %}
+    </span>
+</div>
+{%- endif -%}
+{%- endif -%}
