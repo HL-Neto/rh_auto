@@ -116,6 +116,7 @@ a,button{-webkit-tap-highlight-color:transparent}
 .export-button:disabled{opacity:.6;cursor:progress}
 .export-button.secondary{background:var(--panel);border:1px solid var(--line-2);color:var(--ink)}
 .export-button.secondary:hover{background:var(--panel-2);border-color:var(--faint)}
+a.export-button{text-decoration:none}
 .status-chip .dot,.status-dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 8px rgba(47,211,119,.6)}
 
 .livery{
@@ -739,6 +740,11 @@ tbody tr:last-child td{border-bottom:0}
     </div>
 
     <div class="head-actions">
+        <a class="export-button secondary" href="https://rh-form.onrender.com" target="_blank" rel="noopener noreferrer">
+            <i data-lucide="clipboard-list"></i>
+            <span>Formulário de desligamento</span>
+        </a>
+
         <button type="button" class="export-button secondary" id="printReportButton">
             <i data-lucide="printer"></i>
             <span>Imprimir</span>
