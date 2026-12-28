@@ -23,7 +23,8 @@
         ]
     };
 
-    var NUMERO = /-?\d{1,3}(?:\.\d{3})+(?:,\d+)?|-?\d+(?:,\d+)?/;
+    // 1º grupo: com ponto de milhar ("60.148,97", "1.234"); 2º: sem milhar, decimal com vírgula ou ponto ("3,21", "2.59").
+    var NUMERO = /(-?\d{1,3}(?:\.\d{3})+(?:,\d+)?(?!\d))|(-?\d+(?:[.,]\d+)?)/;
 
     function movimentoReduzido() {
         return typeof global.matchMedia === "function" &&
@@ -35,13 +36,16 @@
         var m = NUMERO.exec(s);
         if (!m) return null;
         var bruto = m[0];
-        var virgula = bruto.indexOf(",");
+        var milhar = m[1] !== undefined;
+        var decimal = !milhar && bruto.indexOf(".") !== -1 ? "." : ",";
+        var posicao = bruto.indexOf(decimal);
         return {
             prefixo: s.slice(0, m.index),
-            valor: Number(bruto.replace(/\./g, "").replace(",", ".")),
-            casas: virgula === -1 ? 0 : bruto.length - virgula - 1,
+            valor: Number(milhar ? bruto.replace(/\./g, "").replace(",", ".") : bruto.replace(",", ".")),
+            casas: posicao === -1 ? 0 : bruto.length - posicao - 1,
             sufixo: s.slice(m.index + bruto.length),
-            milhar: bruto.indexOf(".") !== -1
+            milhar: milhar,
+            decimal: decimal
         };
     }
 
@@ -49,7 +53,7 @@
         var negativo = valor < 0;
         var partes = Math.abs(valor).toFixed(molde.casas).split(".");
         var inteiro = molde.milhar ? partes[0].replace(/\B(?=(\d{3})+(?!\d))/g, ".") : partes[0];
-        var numero = (negativo ? "-" : "") + inteiro + (partes[1] ? "," + partes[1] : "");
+        var numero = (negativo ? "-" : "") + inteiro + (partes[1] ? (molde.decimal || ",") + partes[1] : "");
         return molde.prefixo + numero + molde.sufixo;
     }
 
