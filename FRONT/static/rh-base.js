@@ -165,7 +165,21 @@
         }
     }
 
+    // No celular o menu vira uma faixa que rola de lado: traz o item da tela aberta para o meio da faixa.
+    function mostrarItemAtivo() {
+        var menu = document.querySelector(".menu");
+        var ativo = menu && menu.querySelector("a.active");
+        if (!ativo || menu.scrollWidth <= menu.clientWidth) return;
+        var m = menu.getBoundingClientRect();
+        var a = ativo.getBoundingClientRect();
+        if (a.left >= m.left && a.right <= m.right) return;
+        menu.scrollLeft += (a.left - m.left) - (m.width - a.width) / 2;
+    }
+
     function iniciar() {
+        mostrarItemAtivo();
+        // Com a fonte definitiva os itens ficam mais largos: confere de novo quando ela chegar.
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(mostrarItemAtivo);
         ligarEntrada();
         Array.prototype.forEach.call(document.querySelectorAll("[data-rh-contar]"), function (el) {
             contar(el, el.textContent.trim(), 900, 0);
