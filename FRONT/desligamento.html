@@ -434,6 +434,12 @@ td.empty-state,td.loading,.modal-body .loading{
     .search-box{flex-basis:100%}
 }
 
+/* ---------- relatório impresso: os títulos e negritos da base não valem nele ---------- */
+
+.rp-doc{line-height:normal}
+.rp-doc h1,.rp-doc h2,.rp-doc h3,.rp-doc h4{font-family:inherit;line-height:inherit}
+.rp-doc strong{font-weight:700}
+
 /* EXPORTAÇÃO PARA PDF (IMPRESSÃO) */
 
 /* O relatório é montado fora da tela e só aparece na impressão. */
@@ -968,8 +974,18 @@ td.empty-state,td.loading,.modal-body .loading{
 <script>
 "use strict";
 
-Chart.defaults.font.family = "Archivo, sans-serif";
-Chart.defaults.color = "#9a9aa4";
+Chart.defaults.font.family = "Inter, sans-serif";
+Chart.defaults.font.weight = 300;
+Chart.defaults.color = RH.cores.apagado;
+Object.assign(Chart.defaults.plugins.tooltip,{
+    backgroundColor:RH.cores.branco,
+    titleColor:RH.cores.tinta,
+    bodyColor:RH.cores.tinta2,
+    borderColor:"#DCDCE0",
+    borderWidth:1,
+    padding:10,
+    cornerRadius:8
+});
 
 /* =========================================================
    CONFIGURAÇÕES E VARIÁVEIS
@@ -985,12 +1001,7 @@ let comentariosFiltrados = [];
 
 const meses = ["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"];
 
-const coresGraficos = [
-    "#dc2626","#2563eb","#16a34a","#f59e0b",
-    "#9333ea","#0891b2","#ea580c","#64748b",
-    "#db2777","#65a30d","#7c3aed","#0f766e",
-    "#be123c","#1d4ed8"
-];
+const coresGraficos = RH.cores.categorias;
 
 /* =========================================================
    CAMPOS DA ENTREVISTA
@@ -1401,15 +1412,17 @@ function renderTurnoverChart(historico) {
             datasets:[{
                 label:"Turnover",
                 data:historico.map(item => item.turnover),
-                borderColor:"#e8102e",
-                backgroundColor:"rgba(232,16,46,.12)",
-                borderWidth:3,
+                borderColor:RH.cores.vermelho,
+                backgroundColor:"rgba(232,35,42,.08)",
+                borderWidth:1.5,
                 fill:true,
                 tension:.35,
                 spanGaps:false,
                 pointRadius:5,
                 pointHoverRadius:7,
-                pointBackgroundColor:"#e8102e"
+                pointBackgroundColor:RH.cores.branco,
+                pointBorderColor:RH.cores.vermelho,
+                pointBorderWidth:1.5
             }]
         },
         options:{
@@ -1427,14 +1440,14 @@ function renderTurnoverChart(historico) {
                 }
             },
             scales:{
-                x:{grid:{display:false},ticks:{color:"#9a9aa4"}},
+                x:{grid:{display:false},ticks:{color:RH.cores.apagado}},
                 y:{
                     beginAtZero:true,
                     ticks:{
-                        color:"#9a9aa4",
+                        color:RH.cores.apagado,
                         callback:value => `${value}%`
                     },
-                    grid:{color:"rgba(255,255,255,.07)"}
+                    grid:{color:RH.cores.grade}
                 }
             }
         }
@@ -2135,14 +2148,11 @@ function agruparRespostas(registros,chaves) {
 
 /*
  * Paleta fixa do donut: tons de vermelho alternados com neutros,
- * validada para contraste sobre o painel escuro. A identidade de
+ * validada para contraste sobre o fundo branco. A identidade de
  * cada categoria nunca depende só da cor: há legenda com valores
  * e percentuais desenhados nas fatias maiores.
  */
-const CORES_DONUT = [
-    "#e8102e","#d7d7de","#ff7682","#70707c",
-    "#d41f35","#f2f2f5","#ff9ea8","#9a9aa4"
-];
+const CORES_DONUT = RH.cores.categorias.slice(0,8);
 
 function corDoRotulo(hex) {
 
@@ -2152,7 +2162,7 @@ function corDoRotulo(hex) {
 
     const luminancia = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
 
-    return luminancia > 0.6 ? "#101014" : "#f2f2f5";
+    return luminancia > 0.6 ? RH.cores.tinta : RH.cores.branco;
 }
 
 function agruparExcedentes(dados,limite) {
@@ -2251,9 +2261,9 @@ function criarGraficoPizza(canvasId,dados,titulo) {
                 label:titulo,
                 data:valores,
                 backgroundColor:cores,
-                borderColor:"#16161b",
+                borderColor:RH.cores.branco,
                 borderWidth:3,
-                hoverBorderColor:"#16161b",
+                hoverBorderColor:RH.cores.branco,
                 hoverOffset:8
             }]
         },
@@ -2266,7 +2276,6 @@ function criarGraficoPizza(canvasId,dados,titulo) {
             plugins:{
                 legend:{display:false},
                 tooltip:{
-                    backgroundColor:"#101014",
                     padding:12,
                     callbacks:{
                         label:context => {
@@ -2295,11 +2304,11 @@ function criarGraficoPizza(canvasId,dados,titulo) {
                 ctx.save();
                 ctx.textAlign = "center";
                 ctx.textBaseline = "middle";
-                ctx.fillStyle = "#f2f2f5";
-                ctx.font = "800 22px Archivo, sans-serif";
+                ctx.fillStyle = RH.cores.tinta;
+                ctx.font = "300 24px Jost, sans-serif";
                 ctx.fillText(String(total),centro.x,centro.y - 7);
-                ctx.fillStyle = "#9a9aa4";
-                ctx.font = "600 10px Archivo, sans-serif";
+                ctx.fillStyle = RH.cores.apagado;
+                ctx.font = "400 10px Inter, sans-serif";
                 ctx.fillText(
                     total === 1 ? "resposta" : "respostas",
                     centro.x,
@@ -2318,7 +2327,7 @@ function criarGraficoPizza(canvasId,dados,titulo) {
 
                     ctx.save();
                     ctx.fillStyle = corDoRotulo(cores[index]);
-                    ctx.font = "bold 11px Archivo, sans-serif";
+                    ctx.font = "500 11px Inter, sans-serif";
                     ctx.textAlign = "center";
                     ctx.textBaseline = "middle";
                     ctx.fillText(pct.toFixed(0) + "%",pos.x,pos.y);
@@ -2534,23 +2543,23 @@ function renderCharts() {
         scales:{
             x:{
                 grid:{display:false},
-                ticks:{color:"#9a9aa4",font:{size:10}}
+                ticks:{color:RH.cores.apagado,font:{size:10}}
             },
             y:{
                 beginAtZero:true,
                 ticks:{
-                    color:"#9a9aa4",
+                    color:RH.cores.apagado,
                     precision:0,
                     stepSize:1
                 },
-                grid:{color:"rgba(255,255,255,.07)"}
+                grid:{color:RH.cores.grade}
             }
         }
     };
 
     const configuracoes = [
-        ["chartDesligamentos",saidas,"rgba(232,16,46,.82)","#e8102e"],
-        ["chartContratacoes",entradas,"rgba(242,242,245,.78)","#d7d7de"]
+        ["chartDesligamentos",saidas,"rgba(232,35,42,.85)",RH.cores.vermelho],
+        ["chartContratacoes",entradas,RH.cores.tinta2,RH.cores.tinta2]
     ];
 
     configuracoes.forEach(([id,dados,fundo,borda]) => {
@@ -2589,8 +2598,8 @@ function renderCharts() {
             labels:["Desligamentos","Contratações"],
             datasets:[{
                 data:[desligamentos.length,contratacoes.length],
-                backgroundColor:["#e8102e","#d7d7de"],
-                borderColor:"#16161b",
+                backgroundColor:[RH.cores.vermelho,RH.cores.tinta2],
+                borderColor:RH.cores.branco,
                 borderWidth:4,
                 hoverOffset:7
             }]
@@ -2707,8 +2716,8 @@ function criarGraficoAvaliacao(config) {
             datasets:[{
                 label:"Quantidade de respostas",
                 data:[1,2,3,4,5].map(nota => resultado.distribuicao[nota]),
-                backgroundColor:"rgba(232,16,46,.82)",
-                borderColor:"#e8102e",
+                backgroundColor:"rgba(232,35,42,.85)",
+                borderColor:RH.cores.vermelho,
                 borderWidth:1,
                 borderRadius:7,
                 borderSkipped:false,
@@ -2725,7 +2734,6 @@ function criarGraficoAvaliacao(config) {
                         label:context =>
                             `${context.raw} ${context.raw === 1 ? "resposta" : "respostas"}`
                     },
-                    backgroundColor:"#101014",
                     padding:12
                 }
             },
@@ -2734,24 +2742,24 @@ function criarGraficoAvaliacao(config) {
                     title:{
                         display:true,
                         text:"Nota atribuída",
-                        color:"#9a9aa4",
+                        color:RH.cores.apagado,
                         font:{size:11}
                     },
                     grid:{display:false},
-                    ticks:{color:"#c9c9d1",font:{weight:"bold"}}
+                    ticks:{color:RH.cores.tinta2,font:{weight:"500"}}
                 },
                 y:{
                     beginAtZero:true,
                     ticks:{
                         precision:0,
                         stepSize:1,
-                        color:"#9a9aa4"
+                        color:RH.cores.apagado
                     },
-                    grid:{color:"rgba(255,255,255,.07)"},
+                    grid:{color:RH.cores.grade},
                     title:{
                         display:true,
                         text:"Quantidade de respostas",
-                        color:"#9a9aa4",
+                        color:RH.cores.apagado,
                         font:{size:11}
                     }
                 }
@@ -3144,10 +3152,10 @@ function blocoDonut(lista,tamanho = 150) {
                 ctx.textAlign = "center";
                 ctx.textBaseline = "middle";
                 ctx.fillStyle = RP.ink;
-                ctx.font = "800 20px Archivo, sans-serif";
+                ctx.font = "600 20px Inter, sans-serif";
                 ctx.fillText(String(total),x,y - 6);
                 ctx.fillStyle = RP.muted;
-                ctx.font = "600 9px Archivo, sans-serif";
+                ctx.font = "600 9px Inter, sans-serif";
                 ctx.fillText(total === 1 ? "resposta" : "respostas",x,y + 11);
                 ctx.restore();
             }
