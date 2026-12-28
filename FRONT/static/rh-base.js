@@ -181,10 +181,10 @@
     }
 
     function iniciar() {
+        ligarEntrada();   // primeiro: tem a garantia de que nenhum bloco fica escondido
         mostrarItemAtivo();
         // Com a fonte definitiva os itens ficam mais largos: confere de novo quando ela chegar.
         if (document.fonts && document.fonts.ready) document.fonts.ready.then(mostrarItemAtivo);
-        ligarEntrada();
         Array.prototype.forEach.call(document.querySelectorAll("[data-rh-contar]"), function (el) {
             contar(el, el.textContent.trim(), 900, 0);
             observarContagem(el);
